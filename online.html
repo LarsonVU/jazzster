@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jazzster online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,500&family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#121a17;--panel:#18231f;--line:#2f3d38;--ink:#f4efe6;--dim:#a9b3ad;--accent:#f2b84b;--good:#7fd49b;--bad:#f08a7e}
+*{box-sizing:border-box}
+html{background:#121a17}html,body{min-height:100%}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#1d2a25 0%,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:760px;margin:0 auto;padding:22px 16px 60px}
+h1{font:800 40px/1 Fraunces,Georgia,serif;margin:6px 0 4px;text-align:center;letter-spacing:.5px}
+h2{font:600 22px/1.2 Fraunces,Georgia,serif;margin:0 0 12px}
+.sub{color:var(--dim);text-align:center;margin:0 0 22px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 16px}
+label{display:block;font-size:13px;font-weight:600;color:var(--dim);margin:0 0 6px}
+input[type=text],select{width:100%;font:16px Inter,system-ui,sans-serif;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:#0e1513;color:var(--ink)}
+input[type=text]:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 16px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#1a1408}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn.small{min-height:38px;padding:0 14px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>.grow{flex:1 1 200px}
+.stack{display:grid;gap:12px}
+.muted{color:var(--dim);font-size:14px}
+.err{color:var(--bad);font-size:14px;margin:8px 0 0;min-height:1em}
+.ok{color:var(--good)}
+.choice{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer}
+.choice:has(input:checked){border-color:var(--accent)}
+.choice input{margin-top:4px;accent-color:var(--accent);width:18px;height:18px}
+.choice b{display:block}
+.code{font:800 44px/1 Fraunces,Georgia,serif;letter-spacing:8px;color:var(--accent);text-align:center;margin:4px 0 10px}
+.qr{background:#fff;border-radius:12px;padding:10px;width:200px;height:200px;margin:0 auto 12px}
+.qr svg{display:block;width:100%;height:100%}
+.link{font-size:13px;word-break:break-all;color:var(--dim);background:#0e1513;border-radius:8px;padding:8px 10px}
+.players{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.players li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--good);flex:none}
+.dot.off{background:#5f6b66}
+.tag{font-size:12px;color:var(--dim);margin-left:auto}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;margin:0 0 6px}
+.chip{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;border:1.5px solid var(--line);border-radius:999px;font-size:14px;white-space:nowrap}
+.chip.now{border-color:var(--accent);background:#2a2413}
+.chip .n{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.turn{text-align:center;margin:6px 0 14px}
+.turn .who{font:800 28px/1.1 Fraunces,Georgia,serif}
+.mystery{display:flex;flex-direction:column;align-items:center;gap:12px;margin:0 0 16px}
+.disc{width:150px;height:150px;position:relative;border:0;padding:0;background:none;cursor:pointer;border-radius:50%}
+.disc svg{width:100%;height:100%;display:block}
+.disc:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.spin{transform-origin:50% 50%;animation:spin 4s linear infinite;animation-play-state:paused}
+.playing .spin{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.tl{display:grid;gap:6px}
+.card{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:#0e1513;border:1px solid var(--line)}
+.card .y{font:800 22px/1 Fraunces,Georgia,serif;color:var(--accent);text-align:center}
+.card .t{font:italic 500 16px/1.25 Fraunces,Georgia,serif}
+.card .a{font-size:13px;color:var(--dim)}
+.card.new{border-color:var(--accent);box-shadow:0 0 0 2px rgba(242,184,75,.25)}
+.card.ghost{background:#2a2413;border:1.5px dashed var(--accent)}
+.card.ghost .y{color:var(--ink)}
+.slot{border:1.5px dashed var(--line);background:transparent;color:var(--dim);border-radius:10px;min-height:40px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;width:100%}
+.slot:hover{border-color:var(--accent);color:var(--ink)}
+.slot:focus-visible{outline:2px solid var(--accent)}
+.result{display:grid;gap:8px;margin:12px 0}
+.result div{display:flex;gap:10px;align-items:center}
+.big-card{margin:0 auto 6px;max-width:340px;text-align:center;padding:18px;border-radius:16px;background:var(--accent);color:#1a1408}
+.big-card .y{font:800 52px/1 Fraunces,Georgia,serif}
+.big-card .t{font:italic 500 20px/1.25 Fraunces,Georgia,serif;margin-top:8px}
+.big-card .a{font-weight:700;margin-top:4px}
+details{border-top:1px solid var(--line);padding:10px 0}
+details summary{cursor:pointer;font-weight:600;list-style:none;display:flex;gap:8px;align-items:center}
+details summary::-webkit-details-marker{display:none}
+details .tl{margin-top:10px}
+.banner{position:sticky;top:0;z-index:5;background:#5a2a24;color:#fff;text-align:center;padding:8px;font-size:14px;border-radius:0 0 10px 10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0e1513;border:1px solid var(--line);padding:10px 16px;border-radius:999px;font-size:14px}
+footer{text-align:center;color:#5f6b66;font-size:12px;margin-top:24px}
+</style>
+</head>
+<body>
+<div id="banner"></div>
+<main id="app"></main>
+<footer>Previews from Spotify · <a href="cards.html" style="color:#7d8a84">Card maker</a></footer>
+
+<script src="peerjs.min.js"></script>
+<script src="qrcode.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PREFIX = 'jazzster-v1-';
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const MAX_PLAYERS = 6;
+const TOKEN = (() => { let t = null; try { t = localStorage.getItem('jazzster-token'); if (!t) { t = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('jazzster-token', t); } } catch (e) { t = Math.random().toString(36).slice(2); } return t; })();
+const params = new URLSearchParams(location.search);
+
+// Connection settings. The free public PeerJS server is used unless the URL says otherwise (used for testing).
+function peerOpts() {
+  const o = { debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }] } };
+  if (params.get('peerhost')) { o.host = params.get('peerhost'); o.port = +(params.get('peerport') || 9000); o.path = params.get('peerpath') || '/'; o.secure = params.get('peersecure') === '1'; }
+  return o;
+}
+const rand = n => Math.floor(Math.random() * n);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const genCode = () => Array.from({ length: 5 }, () => CODE_CHARS[rand(CODE_CHARS.length)]).join('');
+const joinUrl = code => location.origin + location.pathname + '?room=' + code + (params.get('peerhost') ? '&peerhost=' + params.get('peerhost') + '&peerport=' + (params.get('peerport') || 9000) : '');
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+
+// ---------------- local UI state ----------------
+let ui = { screen: params.get('room') ? 'join' : 'home', name: store.get('jazzster-name') || '', code: (params.get('room') || '').toUpperCase(), deckChoice: 'builtin', target: 10, uploaded: null, uploadMsg: '', error: '', busy: false, pickLocal: null, guess: '', needTap: false, showOverride: false };
+let S = null;          // the game state as this device sees it
+let me = null;         // my player id
+let isHost = false;
+let peer = null, hostConn = null;
+let H = null;          // full state, host only
+const conns = new Map();
+
+// ---------------- audio ----------------
+const audio = new Audio(); audio.preload = 'auto';
+let loadedPreview = null, playing = false;
+audio.addEventListener('playing', () => { playing = true; paintDisc(); });
+audio.addEventListener('pause', () => { playing = false; paintDisc(); });
+audio.addEventListener('ended', () => { playing = false; paintDisc(); });
+function silentWav() {
+  const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, s) => [...s].forEach((c, i) => b[o + i] = c.charCodeAt(0));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+  let s = ''; b.forEach(x => s += String.fromCharCode(x)); return 'data:audio/wav;base64,' + btoa(s);
+}
+function unlockAudio() { try { audio.src = silentWav(); loadedPreview = null; const p = audio.play(); if (p) p.catch(() => {}); } catch (e) {} }
+function ensureSrc() { if (S && S.current && loadedPreview !== S.current.preview) { audio.src = 'https://p.scdn.co/mp3-preview/' + S.current.preview; loadedPreview = S.current.preview; } }
+function playCurrent() {
+  if (!S || !S.current) return;
+  ensureSrc(); try { audio.currentTime = 0; } catch (e) {}
+  const p = audio.play();
+  if (p) p.then(() => { if (ui.needTap) { ui.needTap = false; render(); } }).catch(() => { ui.needTap = true; render(); });
+}
+function stopAudio() { audio.pause(); }
+function paintDisc() { const d = $('#disc'); if (d) d.classList.toggle('playing', playing); const b = $('#discLabel'); if (b) b.textContent = playing ? 'Playing… tap to stop' : 'Play the song for everyone'; }
+
+// ---------------- matching ----------------
+function norm(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/\bfeat\.?.*$/, ' ').replace(/&/g, ' and ')
+    .replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^the /, '');
+}
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+function guessMatches(guess, card) {
+  const g = norm(guess); if (!g) return false;
+  const cands = new Set();
+  const add = s => { const x = norm(s); if (x) cands.add(x); };
+  add(card.title); add(String(card.title).replace(/[()[\]]/g, ' '));
+  (String(card.title).match(/\(([^)]*)\)/g) || []).forEach(p => { add(p.slice(1, -1)); add(p.slice(1, -1).split(',')[0]); });
+  add(card.artist); add(String(card.artist).replace(/[()]/g, ' '));
+  String(card.artist).replace(/[()]/g, ',').split(/,|&|\/| and | with | feat\.? /i).forEach(part => {
+    add(part); add(norm(part).replace(/^(and )?(his|her|their) /, '')); const w = norm(part).split(' ');
+    if (w.length >= 2 && w[0].length >= 5) cands.add(w[0]);                            // well-known first names, e.g. "Cannonball"
+    if (w.length >= 2 && w[w.length - 1].length >= 4) cands.add(w[w.length - 1]);   // surname alone, e.g. "Coltrane"
+    if (w.length >= 3) cands.add(w.slice(0, 2).join(' '));                          // "Louis Armstrong" from "Louis Armstrong His Hot Five"
+  });
+  const gl = g.split(' ').pop();
+  for (const c of cands) {
+    if (c === g) return true;
+    if (!c.includes(' ') && c.length >= 4 && gl === c) return true;                      // "Charlie Parker" for a card that only says "Parker"
+    const tol = Math.max(1, Math.floor(Math.max(c.length, g.length) * 0.2));
+    if (c.length >= 4 && lev(c, g) <= tol) return true;
+  }
+  return false;
+}
+
+// ---------------- host: game logic ----------------
+const pubCard = c => ({ id: c.id, artist: c.artist, title: c.title, year: c.year });
+function publicState() {
+  return {
+    code: H.code, phase: H.phase, target: H.target, deckLeft: H.deck.length, deckSize: H.deckSize, hostId: 'host',
+    players: H.players.map(p => ({ id: p.id, name: p.name, connected: p.id === 'host' ? true : conns.has(p.id), timeline: p.timeline.map(pubCard) })),
+    order: H.order, turn: H.turn,
+    current: H.current ? { preview: H.current.preview, id: H.current.id } : null,
+    pick: H.pick, reveal: H.reveal, playSeq: H.playSeq, winner: H.winner || null
+  };
+}
+function saveHost() { store.set('jazzster-host', { at: Date.now(), H }); }
+function broadcast() {
+  saveHost();
+  const pub = publicState();
+  for (const [pid, c] of conns) { try { if (c.open) c.send({ t: 'state', s: pub, you: pid }); } catch (e) {} }
+  receiveState(pub, 'host');
+}
+function sendPlay() { H.playSeq = (H.playSeq || 0) + 1; for (const [, c] of conns) { try { if (c.open) c.send({ t: 'play' }); } catch (e) {} } playCurrent(); }
+const currentId = () => H.order[H.turn];
+function startTurn() {
+  if (!H.deck.length) return endGame();
+  H.current = H.deck.pop(); H.pick = null; H.reveal = null; H.phase = 'turn';
+}
+function endGame() {
+  H.phase = 'over'; H.current = null;
+  const best = Math.max(...H.players.map(p => p.timeline.length));
+  H.winner = H.players.filter(p => p.timeline.length === best).map(p => p.id);
+}
+function posOk(tl, pos, year) { return (pos === 0 || tl[pos - 1].year <= year) && (pos === tl.length || year <= tl[pos].year); }
+function insertSorted(tl, card) { let i = tl.findIndex(c => c.year > card.year); if (i < 0) i = tl.length; tl.splice(i, 0, card); return i; }
+function hostAction(pid, m) {
+  const pl = H.players.find(p => p.id === pid); if (!pl) return;
+  const isCur = H.phase !== 'lobby' && currentId() === pid;
+  switch (m.t) {
+    case 'start':
+      if (pid !== 'host' || H.phase !== 'lobby') return;
+      H.deck = shuffle(H.fullDeck); H.deckSize = H.deck.length;
+      H.players.forEach(p => { p.timeline = [H.deck.pop()]; });
+      H.order = shuffle(H.players.map(p => p.id)); H.turn = 0; H.winner = null; startTurn(); break;
+    case 'pick':
+      if (H.phase !== 'turn' || !isCur) return;
+      H.pick = Math.max(0, Math.min(pl.timeline.length, m.pos | 0)); break;
+    case 'submit': {
+      if (H.phase !== 'turn' || !isCur) return;
+      const pos = Math.max(0, Math.min(pl.timeline.length, m.pos | 0)); const card = H.current;
+      const pOk = posOk(pl.timeline, pos, card.year), gOk = guessMatches(m.guess, card);
+      const kept = pOk && gOk;
+      if (kept) pl.timeline.splice(pos, 0, card);
+      H.reveal = { player: pid, card: pubCard(card), pos, guess: String(m.guess || '').slice(0, 120), posOk: pOk, guessOk: gOk, kept, overridden: false };
+      H.phase = 'reveal'; break;
+    }
+    case 'override':
+      if (pid !== 'host' || H.phase !== 'reveal' || H.reveal.kept) return;
+      { const owner = H.players.find(p => p.id === H.reveal.player); insertSorted(owner.timeline, H.current); H.reveal.kept = true; H.reveal.overridden = true; }
+      break;
+    case 'next':
+      if (H.phase !== 'reveal' || !(pid === 'host' || isCur)) return;
+      if (H.players.some(p => p.timeline.length >= H.target)) { endGame(); break; }
+      H.turn = (H.turn + 1) % H.order.length; startTurn(); break;
+    case 'skip':
+      if (pid !== 'host' || H.phase !== 'turn') return;
+      H.turn = (H.turn + 1) % H.order.length; startTurn(); break;
+    case 'play':
+      if (H.phase === 'turn' || H.phase === 'reveal') { sendPlay(); return; } return;
+    case 'again':
+      if (pid !== 'host' || H.phase !== 'over') return;
+      H.phase = 'lobby'; H.players.forEach(p => p.timeline = []); H.current = null; H.reveal = null; H.pick = null; H.order = []; H.winner = null; break;
+    case 'kick':
+      if (pid !== 'host' || H.phase !== 'lobby' || m.id === 'host') return;
+      H.players = H.players.filter(p => p.id !== m.id); { const c = conns.get(m.id); conns.delete(m.id); if (c) { try { c.send({ t: 'error', msg: 'The host removed you from the room.', fatal: true }); } catch (e) {} setTimeout(() => c.close(), 300); } }
+      break;
+    default: return;
+  }
+  broadcast();
+}
+function hostOnConnection(conn) {
+  conn.on('data', m => {
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'join') {
+      const name = String(m.name || '').trim().slice(0, 20) || 'Player';
+      const token = String(m.token || '');
+      const mineAlready = token && H.players.find(p => p.token === token && p.id !== 'host');
+      const same = H.players.find(p => p.name.toLowerCase() === name.toLowerCase());
+      if (mineAlready) { conn.pid = mineAlready.id; }                                            // same device coming back
+      else if (same && same.id !== 'host' && !conns.has(same.id)) { conn.pid = same.id; same.token = token; }   // rejoin by name
+      else if (same) { conn.send({ t: 'error', msg: 'Someone in this room already uses that name. Pick another one.', fatal: true }); return; }
+      else if (H.phase !== 'lobby') { conn.send({ t: 'error', msg: 'This game has already started. Only players who were in it can rejoin.', fatal: true }); return; }
+      else if (H.players.length >= MAX_PLAYERS) { conn.send({ t: 'error', msg: 'This room is full (6 players).', fatal: true }); return; }
+      else { conn.pid = 'p' + Math.random().toString(36).slice(2, 9); H.players.push({ id: conn.pid, name, token, timeline: [] }); }
+      const old = conns.get(conn.pid); if (old && old !== conn) { try { old.close(); } catch (e) {} }
+      conns.set(conn.pid, conn); broadcast(); return;
+    }
+    if (conn.pid) hostAction(conn.pid, m);
+  });
+  conn.on('close', () => { if (conn.pid && conns.get(conn.pid) === conn) { conns.delete(conn.pid); broadcast(); } });
+  conn.on('error', () => {});
+}
+function hostOpen(code, state, attempt) {
+  attempt = attempt || 0;
+  ui.busy = true; render();
+  peer = new Peer(PREFIX + code.toLowerCase(), peerOpts());
+  peer.on('open', () => {
+    isHost = true; me = 'host'; H = state; H.code = code; ui.busy = false; ui.error = '';
+    history.replaceState(null, '', location.pathname + (params.get('peerhost') ? '?peerhost=' + params.get('peerhost') + '&peerport=' + (params.get('peerport') || 9000) : ''));
+    broadcast();
+  });
+  peer.on('connection', hostOnConnection);
+  peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+  peer.on('error', e => {
+    if (e.type === 'unavailable-id') {
+      try { peer.destroy(); } catch (x) {}
+      if (state.resumed && attempt < 12) { ui.error = 'Reopening room ' + code + '… (the old connection is still closing)'; render(); setTimeout(() => hostOpen(code, state, attempt + 1), 5000); }
+      else if (!state.resumed) hostOpen(genCode(), state, attempt + 1);
+      else { ui.busy = false; ui.error = 'Could not reopen the room. Start a new one.'; render(); }
+    } else if (!H) { ui.busy = false; ui.error = 'Could not create the room (' + e.type + '). Check your internet connection and try again.'; render(); }
+  });
+}
+
+// ---------------- client ----------------
+let retryTimer = null, fatal = false;
+function clientJoin(code, name) {
+  ui.busy = true; ui.error = ''; render();
+  if (!peer || peer.destroyed) {
+    peer = new Peer(peerOpts());
+    peer.on('error', e => {
+      if (e.type === 'peer-unavailable') { if (S) scheduleRetry(); else { ui.busy = false; ui.error = 'No room found with code ' + code + '. Check the code with the host.'; render(); } }
+      else if (!S) { ui.busy = false; ui.error = 'Could not connect (' + e.type + '). Check your internet connection and try again.'; render(); }
+      else scheduleRetry();
+    });
+    peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+    peer.on('open', () => connectHost(code, name));
+  } else connectHost(code, name);
+}
+function connectHost(code, name) {
+  const c = peer.connect(PREFIX + code.toLowerCase(), { reliable: true, serialization: 'json' });
+  const timer = setTimeout(() => { if (!c.open) { try { c.close(); } catch (e) {} if (!S) { ui.busy = false; ui.error = 'The room is not answering. Check the code, or ask the host to keep the game open.'; render(); } else scheduleRetry(); } }, 12000);
+  c.on('open', () => { clearTimeout(timer); hostConn = c; c.send({ t: 'join', name, token: TOKEN }); store.set('jazzster-client', { code, name, at: Date.now() }); });
+  c.on('data', m => {
+    if (m.t === 'state') { ui.busy = false; setBanner(''); receiveState(m.s, m.you); }
+    else if (m.t === 'play') playCurrent();
+    else if (m.t === 'error') { ui.busy = false; ui.error = m.msg; if (m.fatal) { fatal = true; S = null; ui.screen = 'join'; store.del('jazzster-client'); } render(); }
+  });
+  c.on('close', () => { if (hostConn === c) { hostConn = null; if (S && !fatal) scheduleRetry(); } });
+  c.on('error', () => {});
+}
+function scheduleRetry() {
+  setBanner('Connection to the host lost. Reconnecting…');
+  clearTimeout(retryTimer);
+  retryTimer = setTimeout(() => { const j = store.get('jazzster-client'); if (j && !hostConn) clientJoin(j.code, j.name); }, 3000);
+}
+function setBanner(t) { $('#banner').innerHTML = t ? '<div class="banner">' + esc(t) + '</div>' : ''; }
+function send(m) { if (isHost) hostAction('host', m); else if (hostConn && hostConn.open) hostConn.send(m); }
+
+// ---------------- state arrives ----------------
+let lastTurnKey = null;
+function receiveState(s, you) {
+  const turnKey = s.phase + ':' + s.turn + ':' + (s.current && s.current.preview);
+  if (s.phase === 'turn' && turnKey !== lastTurnKey) { stopAudio(); ui.pickLocal = null; ui.guess = ''; ui.needTap = false; }
+  lastTurnKey = turnKey;
+  S = s; me = you; ui.screen = 'room';
+  if (S.current) ensureSrc();
+  render();
+}
+
+// ---------------- decks ----------------
+const trackId = s => { const m = String(s || '').match(/track[\/:]([A-Za-z0-9]{22})/) || String(s || '').trim().match(/^([A-Za-z0-9]{22})$/); return m ? m[1] : null; };
+const previewId = s => { const m = String(s || '').match(/([0-9a-f]{40})/); return m ? m[1] : null; };
+const yearOf = v => { if (v instanceof Date && !isNaN(v)) return v.getFullYear(); const m = String(v == null ? '' : v).match(/\b(18[89]\d|19\d\d|20[0-4]\d)\b/); return m ? +m[1] : null; };
+function rowsToDeck(rows) {
+  const out = [], seen = new Set(); let skipped = 0;
+  rows.forEach(r => {
+    const id = trackId(r[0]), pv = previewId(r[4]), y = yearOf(r[3]);
+    if (id && pv && y && String(r[2]).trim()) { if (!seen.has(id)) { seen.add(id); out.push({ id, artist: String(r[1]).trim(), title: String(r[2]).trim(), year: y, preview: pv }); } }
+    else if (String(r[0]).trim() || String(r[2]).trim()) skipped++;
+  });
+  return { deck: out, skipped };
+}
+function cardMakerList() { const s = store.get('jazzster-cards-v2'); return s && Array.isArray(s.songs) ? rowsToDeck(s.songs) : { deck: [], skipped: 0 }; }
+let xlsxLoading = null;
+const loadXLSX = () => window.XLSX ? Promise.resolve() : (xlsxLoading = xlsxLoading || new Promise((ok, bad) => { const s = document.createElement('script'); s.src = 'xlsx.full.min.js'; s.onload = ok; s.onerror = () => { xlsxLoading = null; bad(); }; document.head.appendChild(s); }));
+async function readUpload(file) {
+  ui.uploadMsg = 'Reading ' + file.name + '…'; ui.uploaded = null; render();
+  try {
+    await loadXLSX();
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+    let best = null;
+    for (const name of wb.SheetNames) {
+      const ws = wb.Sheets[name]; if (!ws['!ref']) continue;
+      const R = XLSX.utils.decode_range(ws['!ref']), grid = [];
+      for (let r = R.s.r; r <= R.e.r; r++) { const row = []; for (let c = R.s.c; c <= R.e.c; c++) { const cell = ws[XLSX.utils.encode_cell({ r, c })]; let v = cell ? (cell.v instanceof Date ? cell.v : (cell.w != null ? cell.w : cell.v)) : ''; row.push({ v, link: cell && cell.l ? cell.l.Target : '' }); } grid.push(row); }
+      const W = Math.max(...grid.map(r => r.length)), head = grid[0].map(x => String(x.v).toLowerCase());
+      const col = {}, used = new Set(), from = grid[0].some(x => trackId(x.v)) ? 0 : 1;
+      const score = (j, f) => { let n = 0, t = 0; for (let i = from; i < grid.length; i++) { const x = grid[i][j]; if (x && String(x.v).trim()) { t++; if (f(x.v)) n++; } } return t ? n / t : 0; };
+      const pick = (k, f) => { let bj = -1, bs = .5; for (let j = 0; j < W; j++) if (!used.has(j)) { const s = score(j, f); if (s > bs) { bs = s; bj = j; } } if (bj >= 0) { col[k] = bj; used.add(bj); } };
+      pick('link', v => !!trackId(v)); pick('preview', v => !!previewId(v));
+      for (const [k, res] of [['year', [/record|opname/, /year|jaar/, /date|datum/]], ['artist', [/artist|artiest|uitvoerder|band/]], ['title', [/title|titel|song|nummer|naam|name/]]])
+        for (const re of res) if (col[k] == null) { const j = head.findIndex((h, j) => !used.has(j) && re.test(h)); if (j >= 0) { col[k] = j; used.add(j); } }
+      if (col.year == null) pick('year', v => !!yearOf(v) && String(v).trim().length <= 10);
+      const rest = []; for (let j = 0; j < W; j++) if (!used.has(j)) rest.push(j);
+      if (col.artist == null && rest.length) { col.artist = rest.shift(); }
+      if (col.title == null && rest.length) { col.title = rest.shift(); }
+      const g = (row, k) => col[k] == null || !row[col[k]] ? '' : row[col[k]].v;
+      const rows = grid.slice(from).map(row => [g(row, 'link') || (row.find(x => x && trackId(x.link)) || {}).link || '', g(row, 'artist'), g(row, 'title'), g(row, 'year'), g(row, 'preview')]);
+      const res = rowsToDeck(rows);
+      if (!best || res.deck.length > best.deck.length) best = res;
+    }
+    if (!best || !best.deck.length) { ui.uploadMsg = 'No usable songs found. Each song needs a Spotify link, title, year and preview ID (fill the file in with the card maker first).'; ui.uploaded = null; }
+    else { ui.uploaded = best.deck; ui.uploadMsg = best.deck.length + ' songs ready' + (best.skipped ? '. ' + best.skipped + ' skipped because a link, year or preview ID is missing.' : '.'); }
+  } catch (e) { ui.uploadMsg = 'Could not read ' + file.name + '. Save it as .xlsx or .csv and try again.'; ui.uploaded = null; }
+  render();
+}
+let builtin = null;
+const loadBuiltin = () => builtin ? Promise.resolve(builtin) : fetch('deck.json').then(r => r.json()).then(d => builtin = d);
+
+// ---------------- rendering ----------------
+const discSvg = '<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" fill="#2f3d38"/><circle cx="100" cy="100" r="95" fill="#0a0d0c"/><g class="spin" fill="none" stroke="#25312d" stroke-width="1.2"><circle cx="100" cy="100" r="86"/><circle cx="100" cy="100" r="76"/><circle cx="100" cy="100" r="66"/><circle cx="100" cy="100" r="56"/><path d="M40 64 A68 68 0 0 1 68 38" stroke="#4a5853" stroke-width="3" stroke-linecap="round"/></g><circle cx="100" cy="100" r="36" fill="#f2b84b"/><text x="100" y="112" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="34" fill="#1a1408">?</text></svg>';
+const nameOf = id => { const p = S.players.find(p => p.id === id); return p ? p.name : '?'; };
+const cardHtml = (c, cls) => '<div class="card ' + (cls || '') + '"><div class="y">' + esc(c.year) + '</div><div><div class="t">' + esc(c.title) + '</div><div class="a">' + esc(c.artist) + '</div></div></div>';
+function chipsHtml() {
+  const cur = S.phase === 'turn' || S.phase === 'reveal' ? S.order[S.turn] : null;
+  return '<div class="chips" aria-label="Players in turn order">' + S.order.map((id, i) => { const p = S.players.find(x => x.id === id); if (!p) return ''; return '<div class="chip' + (id === cur ? ' now' : '') + '"><span class="dot' + (p.connected ? '' : ' off') + '"></span>' + (i + 1) + '. ' + esc(p.name) + (id === me ? ' (you)' : '') + ' <span class="n">' + p.timeline.length + '</span></div>'; }).join('') + '</div>';
+}
+function render() {
+  const app = $('#app');
+  if (ui.screen === 'home') app.innerHTML = homeHtml();
+  else if (ui.screen === 'host') app.innerHTML = hostSetupHtml();
+  else if (ui.screen === 'join') app.innerHTML = joinHtml();
+  else if (ui.screen === 'room' && S) app.innerHTML = S.phase === 'lobby' ? lobbyHtml() : S.phase === 'over' ? overHtml() : gameHtml();
+  paintDisc();
+  const f = app.querySelector('[data-autofocus]'); if (f && document.activeElement === document.body) f.focus();
+}
+function homeHtml() {
+  const saved = store.get('jazzster-host'), recent = saved && Date.now() - saved.at < 12 * 3600e3 && saved.H && saved.H.phase !== 'over';
+  const cl = store.get('jazzster-client'), recentClient = cl && Date.now() - cl.at < 12 * 3600e3;
+  return '<h1>Jazzster</h1><p class="sub">Online: everyone plays on their own phone.</p>' +
+    '<div class="panel stack"><div><label for="name">Your name</label><input type="text" id="name" maxlength="20" autocomplete="nickname" value="' + esc(ui.name) + '" placeholder="Your name"></div>' +
+    '<div class="row"><button class="btn primary grow" data-act="goHost">Host a game</button><button class="btn grow" data-act="goJoin">Join a game</button></div><p class="err">' + esc(ui.error) + '</p></div>' +
+    (recent ? '<div class="panel"><p class="muted" style="margin:0 0 10px">You were hosting room <b>' + esc(saved.H.code) + '</b> with ' + saved.H.players.length + ' player(s).</p><button class="btn" data-act="resume">Reopen room ' + esc(saved.H.code) + '</button></div>' : '') +
+    (recentClient && !recent ? '<div class="panel"><p class="muted" style="margin:0 0 10px">You were in room <b>' + esc(cl.code) + '</b> as ' + esc(cl.name) + '.</p><button class="btn" data-act="rejoin">Rejoin room ' + esc(cl.code) + '</button></div>' : '');
+}
+function hostSetupHtml() {
+  const cm = cardMakerList();
+  return '<h1>Host a game</h1><p class="sub">Choose the songs, then open the room.</p>' +
+    '<div class="panel stack"><div><label for="name">Your name</label><input type="text" id="name" maxlength="20" value="' + esc(ui.name) + '"></div>' +
+    '<div><label>Songs</label><div class="stack">' +
+    '<label class="choice"><input type="radio" name="deck" value="builtin"' + (ui.deckChoice === 'builtin' ? ' checked' : '') + '><span><b>Jazzster 100</b><span class="muted">The 100 songs from Roel’s playlist, 1916 to 2023.</span></span></label>' +
+    '<label class="choice"><input type="radio" name="deck" value="cardmaker"' + (ui.deckChoice === 'cardmaker' ? ' checked' : '') + (cm.deck.length ? '' : ' disabled') + '><span><b>My card maker list</b><span class="muted">' + (cm.deck.length ? cm.deck.length + ' playable songs saved in the card maker on this device.' : 'Nothing saved in the card maker on this device yet.') + '</span></span></label>' +
+    '<label class="choice"><input type="radio" name="deck" value="upload"' + (ui.deckChoice === 'upload' ? ' checked' : '') + '><span><b>Upload a spreadsheet</b><span class="muted">An Excel or CSV file in the card maker format: link, artist, title, year and preview ID.</span></span></label>' +
+    (ui.deckChoice === 'upload' ? '<div><input type="file" id="file" accept=".xlsx,.xls,.csv,.ods,.txt"><p class="muted" style="margin:6px 0 0">' + esc(ui.uploadMsg) + '</p></div>' : '') +
+    '</div></div>' +
+    '<div><label for="target">Cards needed to win</label><select id="target">' + [5, 8, 10, 12, 15].map(n => '<option value="' + n + '"' + (n === ui.target ? ' selected' : '') + '>' + n + ' cards</option>').join('') + '</select></div>' +
+    '<button class="btn primary wide" data-act="create"' + (ui.busy ? ' disabled' : '') + '>' + (ui.busy ? 'Opening room…' : 'Open the room') + '</button><p class="err">' + esc(ui.error) + '</p>' +
+    '<button class="btn small" data-act="back">Back</button></div>';
+}
+function joinHtml() {
+  return '<h1>Join a game</h1><p class="sub">Ask the host for the room code, or scan their QR code.</p>' +
+    '<div class="panel stack"><div><label for="code">Room code</label><input type="text" id="code" maxlength="5" autocapitalize="characters" autocomplete="off" value="' + esc(ui.code) + '" placeholder="ABCDE" style="text-transform:uppercase;letter-spacing:4px;font-weight:700"></div>' +
+    '<div><label for="name">Your name</label><input type="text" id="name" maxlength="20" autocomplete="nickname" value="' + esc(ui.name) + '"' + (ui.code ? ' data-autofocus' : '') + '></div>' +
+    '<button class="btn primary wide" data-act="join"' + (ui.busy ? ' disabled' : '') + '>' + (ui.busy ? 'Joining…' : 'Join') + '</button><p class="err">' + esc(ui.error) + '</p>' +
+    '<button class="btn small" data-act="back">Back</button></div>';
+}
+function qrSvg(text) {
+  const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(); let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + c + ' ' + r + 'h1v1h-1z';
+  return '<svg viewBox="-1 -1 ' + (n + 2) + ' ' + (n + 2) + '" shape-rendering="crispEdges" role="img" aria-label="QR code to join"><path d="' + d + '" fill="#000"/></svg>';
+}
+function lobbyHtml() {
+  const url = joinUrl(S.code), host = isHost;
+  return '<h1>Jazzster</h1><p class="sub">Waiting for players · ' + S.players.length + ' of ' + MAX_PLAYERS + '</p>' +
+    '<div class="panel" style="text-align:center"><label style="text-align:center">Room code</label><div class="code">' + esc(S.code) + '</div>' +
+    '<div class="qr">' + qrSvg(url) + '</div><div class="link" id="joinLink">' + esc(url) + '</div>' +
+    '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn small" data-act="copy">Copy link</button>' + (navigator.share ? '<button class="btn small" data-act="share">Share…</button>' : '') + '</div></div>' +
+    '<div class="panel"><h2>Players</h2><ul class="players">' + S.players.map(p => '<li><span class="dot' + (p.connected ? '' : ' off') + '"></span>' + esc(p.name) + (p.id === me ? ' (you)' : '') + '<span class="tag">' + (p.id === S.hostId ? 'host' : (host ? '<button class="btn small" data-act="kick" data-id="' + esc(p.id) + '">Remove</button>' : '')) + '</span></li>').join('') + '</ul>' +
+    '<p class="muted" style="margin:12px 0 0">' + S.deckSize + ' songs · first to ' + S.target + ' cards wins. Everyone starts with one card face up; the turn order is drawn at random.</p></div>' +
+    (host ? '<button class="btn primary wide" data-act="start">Start the game</button>' : '<p class="sub">The host starts the game when everyone is in.</p>');
+}
+function timelineHtml(p, editable) {
+  const tl = p.timeline; let html = '';
+  const ghostPos = editable ? ui.pickLocal : (S.phase === 'turn' && S.order[S.turn] === p.id ? S.pick : null);
+  for (let i = 0; i <= tl.length; i++) {
+    if (ghostPos === i) html += '<div class="card ghost"><div class="y">?</div><div><div class="t">Mystery song</div><div class="a">' + (editable ? 'Placed here' : esc(p.name) + ' put it here') + '</div></div></div>';
+    else if (editable) html += '<button class="slot" data-act="place" data-pos="' + i + '">' + (i === 0 ? 'Place before ' + esc(tl[0].year) : i === tl.length ? 'Place after ' + esc(tl[tl.length - 1].year) : 'Place between ' + esc(tl[i - 1].year) + ' and ' + esc(tl[i].year)) + '</button>';
+    if (i < tl.length) html += cardHtml(tl[i], S.phase === 'reveal' && S.reveal && S.reveal.kept && S.reveal.player === p.id && tl[i].id === S.reveal.card.id ? 'new' : '');
+  }
+  return '<div class="tl">' + html + '</div>';
+}
+function gameHtml() {
+  const curId = S.order[S.turn], cur = S.players.find(p => p.id === curId), mine = curId === me;
+  let h = '<div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="muted">Room <b>' + esc(S.code) + '</b> · ' + S.deckLeft + ' songs left · first to ' + S.target + '</span></div>' + chipsHtml();
+  h += '<div class="turn"><div class="muted">' + (S.phase === 'reveal' ? 'Result for' : 'Now playing') + '</div><div class="who">' + (mine ? 'Your turn' : esc(cur.name) + '’s turn') + '</div></div>';
+  if (S.phase === 'turn') {
+    h += '<div class="mystery"><button class="disc" id="disc" data-act="playToggle" aria-label="Play or stop the song">' + discSvg + '</button><span id="discLabel" class="muted">Play the song for everyone</span>' +
+      (ui.needTap ? '<button class="btn small primary" data-act="tapPlay">Tap to hear it on this device</button>' : '') + '</div>';
+    if (mine) {
+      h += '<div class="panel"><h2>1. Where does it go?</h2>' + timelineHtml(cur, true) + '</div>' +
+        '<div class="panel stack"><h2>2. Name the artist or the title</h2><input type="text" id="guess" maxlength="80" placeholder="Artist or song title" autocomplete="off" value="' + esc(ui.guess) + '">' +
+        '<button class="btn primary wide" data-act="submit"' + (ui.pickLocal == null ? ' disabled' : '') + '>' + (ui.pickLocal == null ? 'First choose a place in your timeline' : 'Lock it in') + '</button></div>';
+    } else {
+      h += '<div class="panel"><h2>' + esc(cur.name) + '’s timeline</h2><p class="muted" style="margin:-6px 0 10px">' + (S.pick == null ? 'Choosing a spot…' : 'They are thinking it goes here.') + '</p>' + timelineHtml(cur, false) + '</div>';
+    }
+    if (isHost) h += '<div class="row"><button class="btn small" data-act="skip">Skip this turn</button><span class="muted">Use this if ' + esc(cur.name) + ' has left.</span></div>';
+  } else if (S.phase === 'reveal') {
+    const r = S.reveal;
+    h += '<div class="big-card"><div class="y">' + esc(r.card.year) + '</div><div class="t">' + esc(r.card.title) + '</div><div class="a">' + esc(r.card.artist) + '</div></div>' +
+      '<div class="panel"><div class="result"><div>' + (r.posOk ? '<span class="ok">✓</span> Right spot in the timeline' : '<span style="color:var(--bad)">✗</span> Wrong spot in the timeline') + '</div>' +
+      '<div>' + (r.guessOk ? '<span class="ok">✓</span>' : '<span style="color:var(--bad)">✗</span>') + ' Guess: “' + esc(r.guess || '(nothing)') + '”</div></div>' +
+      '<p style="margin:6px 0 0;font-weight:700">' + (r.kept ? (r.overridden ? 'The host gave the card to ' + esc(nameOf(r.player)) + '.' : esc(mine ? 'You keep' : nameOf(r.player) + ' keeps') + ' the card.') : 'The card is put away.') + '</p>' +
+      (isHost && !r.kept ? '<button class="btn small" style="margin-top:12px" data-act="override">Give the card anyway</button>' : '') + '</div>' +
+      '<div class="panel"><h2>' + (mine ? 'Your' : esc(cur.name) + '’s') + ' timeline</h2>' + timelineHtml(cur, false) + '</div>' +
+      (mine || isHost ? '<button class="btn primary wide" data-act="next">Next turn</button>' : '<p class="sub">Waiting for ' + esc(cur.name) + ' or the host to go on.</p>');
+  }
+  h += '<div class="panel"><h2>All timelines</h2>' + S.order.map(id => { const p = S.players.find(x => x.id === id); return p && p.id !== curId ? '<details><summary><span class="dot' + (p.connected ? '' : ' off') + '"></span>' + esc(p.name) + (p.id === me ? ' (you)' : '') + ' · ' + p.timeline.length + (p.timeline.length === 1 ? ' card' : ' cards') + '</summary>' + timelineHtml(p, false) + '</details>' : ''; }).join('') + '</div>';
+  return h;
+}
+function overHtml() {
+  const names = (S.winner || []).map(nameOf), meWin = (S.winner || []).includes(me);
+  return '<h1>' + (meWin ? 'You win!' : esc(names.join(' & ')) + ' wins!') + '</h1><p class="sub">' + (S.deckLeft === 0 ? 'The songs ran out. ' : '') + 'Final timelines:</p>' + chipsHtml() +
+    S.order.map(id => { const p = S.players.find(x => x.id === id); return p ? '<div class="panel"><h2>' + esc(p.name) + ' · ' + p.timeline.length + '</h2>' + timelineHtml(p, false) + '</div>' : ''; }).join('') +
+    (isHost ? '<button class="btn primary wide" data-act="again">Play again with the same room</button>' : '<p class="sub">The host can start a new round.</p>');
+}
+
+// ---------------- events ----------------
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
+document.addEventListener('input', e => {
+  if (e.target.id === 'name') { ui.name = e.target.value; store.set('jazzster-name', ui.name.trim()); }
+  if (e.target.id === 'code') { ui.code = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); e.target.value = ui.code; }
+  if (e.target.id === 'guess') ui.guess = e.target.value;
+});
+document.addEventListener('change', e => {
+  if (e.target.name === 'deck') { ui.deckChoice = e.target.value; render(); }
+  if (e.target.id === 'target') ui.target = +e.target.value;
+  if (e.target.id === 'file' && e.target.files[0]) readUpload(e.target.files[0]);
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !e.target.matches('input[type=text]')) return;
+  const b = e.target.id === 'guess' ? $('[data-act=submit]') : ui.screen === 'join' ? $('[data-act=join]') : null;
+  if (b && !b.disabled) b.click();
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const act = b.dataset.act;
+  const needName = () => { if (!ui.name.trim()) { ui.error = 'Enter your name first.'; render(); const n = $('#name'); if (n) n.focus(); return true; } return false; };
+  if (act === 'goHost') { ui.error = ''; ui.screen = 'host'; render(); }
+  else if (act === 'goJoin') { ui.error = ''; ui.screen = 'join'; render(); }
+  else if (act === 'back') { ui.error = ''; ui.busy = false; ui.screen = 'home'; render(); }
+  else if (act === 'create') {
+    if (needName()) return;
+    let deck;
+    if (ui.deckChoice === 'builtin') { try { deck = await loadBuiltin(); } catch (x) { ui.error = 'Could not load the built-in songs (deck.json missing?).'; render(); return; } }
+    else if (ui.deckChoice === 'cardmaker') deck = cardMakerList().deck;
+    else deck = ui.uploaded;
+    if (!deck || deck.length < 12) { ui.error = deck && deck.length ? 'Only ' + deck.length + ' playable songs: you need at least 12.' : 'Choose a list of songs first.'; render(); return; }
+    unlockAudio(); store.del('jazzster-client');
+    hostOpen(genCode(), { fullDeck: deck, deck: [], deckSize: deck.length, target: ui.target, phase: 'lobby', players: [{ id: 'host', name: ui.name.trim().slice(0, 20), timeline: [] }], order: [], turn: 0, current: null, pick: null, reveal: null, playSeq: 0 });
+  }
+  else if (act === 'resume') { const s = store.get('jazzster-host'); if (!s) return; unlockAudio(); s.H.resumed = true; ui.screen = 'home'; hostOpen(s.H.code, s.H); }
+  else if (act === 'join') {
+    if (ui.code.length !== 5) { ui.error = 'The room code has 5 letters or digits.'; render(); return; }
+    if (needName()) return;
+    unlockAudio(); fatal = false; clientJoin(ui.code, ui.name.trim().slice(0, 20));
+  }
+  else if (act === 'rejoin') { const c = store.get('jazzster-client'); if (!c) return; unlockAudio(); fatal = false; ui.code = c.code; ui.name = c.name; ui.screen = 'join'; clientJoin(c.code, c.name); }
+  else if (act === 'copy') { const u = joinUrl(S.code); try { await navigator.clipboard.writeText(u); toast('Link copied'); } catch (x) { const r = document.createRange(); r.selectNodeContents($('#joinLink')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Press Ctrl+C to copy'); } }
+  else if (act === 'share') { try { await navigator.share({ title: 'Join my Jazzster game', text: 'Room code ' + S.code, url: joinUrl(S.code) }); } catch (x) {} }
+  else if (act === 'kick') send({ t: 'kick', id: b.dataset.id });
+  else if (act === 'start') { if (S.players.length < 1) return; send({ t: 'start' }); }
+  else if (act === 'playToggle') { if (playing) stopAudio(); else send({ t: 'play' }); }
+  else if (act === 'tapPlay') playCurrent();
+  else if (act === 'place') { ui.pickLocal = +b.dataset.pos; send({ t: 'pick', pos: ui.pickLocal }); render(); }
+  else if (act === 'submit') {
+    if (ui.pickLocal == null) return;
+    if (!ui.guess.trim()) { toast('Type an artist or a title first'); const g = $('#guess'); if (g) g.focus(); return; }
+    send({ t: 'submit', pos: ui.pickLocal, guess: ui.guess.trim() });
+  }
+  else if (act === 'override') send({ t: 'override' });
+  else if (act === 'next') { stopAudio(); send({ t: 'next' }); }
+  else if (act === 'skip') send({ t: 'skip' });
+  else if (act === 'again') send({ t: 'again' });
+});
+window.addEventListener('beforeunload', e => { if (isHost && H && H.phase !== 'lobby' && H.phase !== 'over') { e.preventDefault(); e.returnValue = ''; } });
+render();
+}
+</script>
+</body>
+</html>
