@@ -129,22 +129,25 @@ let loadedPreview = null, playing = false;
 audio.addEventListener('playing', () => { playing = true; paintDisc(); });
 audio.addEventListener('pause', () => { playing = false; paintDisc(); });
 audio.addEventListener('ended', () => { playing = false; paintDisc(); });
+// Changing the source cancels a queued 'pause' event, so also listen for these and never trust the flag alone.
+for (const ev of ['emptied', 'abort', 'error']) audio.addEventListener(ev, () => { playing = false; paintDisc(); });
+const isPlaying = () => !audio.paused && !audio.ended;
 function silentWav() {
   const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, s) => [...s].forEach((c, i) => b[o + i] = c.charCodeAt(0));
   w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
   v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
   let s = ''; b.forEach(x => s += String.fromCharCode(x)); return 'data:audio/wav;base64,' + btoa(s);
 }
-function unlockAudio() { try { audio.src = silentWav(); loadedPreview = null; const p = audio.play(); if (p) p.catch(() => {}); } catch (e) {} }
-function ensureSrc() { if (S && S.current && loadedPreview !== S.current.preview) { audio.src = 'https://p.scdn.co/mp3-preview/' + S.current.preview; loadedPreview = S.current.preview; } }
+function unlockAudio() { try { audio.src = silentWav(); loadedPreview = null; playing = false; const p = audio.play(); if (p) p.catch(() => {}); } catch (e) {} }
+function ensureSrc() { if (S && S.current && loadedPreview !== S.current.preview) { try { audio.pause(); } catch (e) {} playing = false; audio.src = 'https://p.scdn.co/mp3-preview/' + S.current.preview; loadedPreview = S.current.preview; } }
 function playCurrent() {
   if (!S || !S.current) return;
   ensureSrc(); try { audio.currentTime = 0; } catch (e) {}
   const p = audio.play();
-  if (p) p.then(() => { if (ui.needTap) { ui.needTap = false; render(); } }).catch(() => { ui.needTap = true; render(); });
+  if (p) p.then(() => { if (ui.needTap) { ui.needTap = false; render(); } }).catch(e => { if (e && e.name === 'AbortError') return; ui.needTap = true; render(); });
 }
-function stopAudio() { audio.pause(); }
-function paintDisc() { const d = $('#disc'); if (d) d.classList.toggle('playing', playing); const b = $('#discLabel'); if (b) b.textContent = playing ? 'Playing… tap to stop' : 'Play the song for everyone'; }
+function stopAudio() { try { audio.pause(); } catch (e) {} playing = false; paintDisc(); }
+function paintDisc() { playing = isPlaying(); const d = $('#disc'); if (d) d.classList.toggle('playing', playing); const b = $('#discLabel'); if (b) b.textContent = playing ? 'Playing… tap to stop' : 'Play the song for everyone'; }
 
 // ---------------- matching ----------------
 function norm(s) {
@@ -339,6 +342,7 @@ function send(m) { if (isHost) hostAction('host', m); else if (hostConn && hostC
 let lastTurnKey = null;
 function receiveState(s, you) {
   const turnKey = s.phase + ':' + s.turn + ':' + (s.current && s.current.preview);
+  if ((s.phase === 'over' || s.phase === 'lobby') && isPlaying()) stopAudio();
   if (s.phase === 'turn' && turnKey !== lastTurnKey) { stopAudio(); ui.pickLocal = null; ui.guess = ''; ui.needTap = false; }
   lastTurnKey = turnKey;
   S = s; me = you; ui.screen = 'room';
@@ -548,7 +552,7 @@ document.addEventListener('click', async e => {
   else if (act === 'share') { try { await navigator.share({ title: 'Join my Jazzster game', text: 'Room code ' + S.code, url: joinUrl(S.code) }); } catch (x) {} }
   else if (act === 'kick') send({ t: 'kick', id: b.dataset.id });
   else if (act === 'start') { if (S.players.length < 1) return; send({ t: 'start' }); }
-  else if (act === 'playToggle') { if (playing) stopAudio(); else send({ t: 'play' }); }
+  else if (act === 'playToggle') { if (isPlaying()) stopAudio(); else send({ t: 'play' }); }
   else if (act === 'tapPlay') playCurrent();
   else if (act === 'place') { ui.pickLocal = +b.dataset.pos; send({ t: 'pick', pos: ui.pickLocal }); render(); }
   else if (act === 'submit') {
